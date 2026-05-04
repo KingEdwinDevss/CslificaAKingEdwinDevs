@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Califica a King Edwin Devs</title>
+    <style>
+        :root {
+            --primary-color: #ff0055;
+            --secondary-color: #ff0055;
+            --accent-color: #00f2ff;
+            --background-color: #0a0a0a;
+            --card-color: #1a1a1a;
+            --text-color: #ffffff;
+            --shadow-color: rgba(255, 0, 85, 0.3);
+        }
+        
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* --- RADAR AJUSTADO (MÁS PEQUEÑO) --- */
+        .radar-container {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px; /* Reducido */
+            margin-bottom: 20px;
+        }
+
+        .radar-circle {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 1px solid rgba(255, 0, 85, 0.3);
+            border-radius: 50%;
+            animation: pulse-radar 2s infinite;
+        }
+
+        .radar-line {
+            position: absolute;
+            width: 50%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary-color));
+            top: 50%;
+            left: 50%;
+            transform-origin: left center;
+            animation: rotate-radar 3s linear infinite;
+            box-shadow: 0 0 10px var(--primary-color);
+            z-index: 5;
+        }
+
+        h1 {
+            position: relative;
+            z-index: 10;
+            color: var(--text-color);
+            text-shadow: 0 0 8px var(--primary-color);
+            font-size: 1.8em; /* Más pequeño */
+            margin: 0;
+            padding: 10px 20px; /* Cuadro más pequeño */
+            background: rgba(10, 10, 10, 0.9);
+            border: 1px solid var(--primary-color);
+            border-radius: 4px;
+            backdrop-filter: blur(5px);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        @keyframes rotate-radar {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse-radar {
+            0% { transform: scale(0.98); opacity: 0.4; }
+            50% { transform: scale(1.02); opacity: 0.8; }
+            100% { transform: scale(0.98); opacity: 0.4; }
+        }
+        /* ---------------------------------------- */
+
+        #pantalla-nombre {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 50vh;
+        }
+
+        .nombre-input {
+            padding: 15px 25px;
+            border-radius: 30px;
+            border: 2px solid var(--primary-color);
+            background: #000;
+            color: white;
+            outline: none;
+            font-size: 1.1em;
+            width: 80%;
+            max-width: 300px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px var(--shadow-color);
+        }
+
+        .btn-empezar {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px var(--primary-color);
+            transition: 0.3s;
+        }
+
+        .btn-empezar:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px var(--primary-color);
+        }
+
+        #contenedor-clasificacion { display: none; }
+        
+        .qualities-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .quality-item {
+            background-color: var(--card-color);
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: 0.3s;
+        }
+
+        .quality-item:hover { border: 1px solid var(--primary-color); }
+        
+        .quality-name {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-color);
+        }
+        
+        .emoji { font-size: 1.3em; margin-right: 8px; }
+        
+        .rating {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .arrow-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .rating-container {
+            position: relative;
+            width: 60%;
+            height: 18px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .rating-track {
+            position: absolute;
+            width: 100%;
+            height: 6px;
+            background: #333;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .rating-progress {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.3s ease;
+            width: 50%;
+            background: var(--primary-color);
+        }
+        
+        .custom-slider {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 2;
+        }
+        
+        .score { font-weight: bold; width: 25px; font-size: 0.9em; }
+
+        .texto-instruccion {
+            margin-top: 30px;
+            font-size: 1.1em;
+            color: var(--primary-color);
+            text-shadow: 0 0 5px var(--primary-color);
+        }
+
+        .heart-btn {
+            background-color: var(--primary-color);
+            border: none;
+            font-size: 2em;
+            color: white;
+            cursor: pointer;
+            margin: 10px auto 30px auto;
+            display: block;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--primary-color);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 999;
+            backdrop-filter: blur(8px);
+        }
+        
+        .windows-modal {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            background: var(--card-color);
+            border: 2px solid var(--primary-color);
+            border-radius: 12px;
+            z-index: 1000;
+            text-align: center;
+            overflow: hidden;
+            box-shadow: 0 0 30px var(--primary-color);
+        }
+
+        .windows-title-bar { background: var(--primary-color); color: white; padding: 8px; font-weight: bold; font-size: 0.9em; }
+        .windows-content { padding: 20px; color: white; }
+
+        .average-bar {
+            width: 100%; height: 15px;
+            background: #000; border-radius: 10px;
+            margin: 15px 0; overflow: hidden;
+        }
+
+        .average-progress { 
+            height: 100%; 
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            width: 0%; 
+            transition: width 1s; 
+        }
+
+        .btn-cerrar {
+            margin-top:10px; padding:8px 15px; cursor:pointer; 
+            background: transparent; color: white;
+            border: 1px solid var(--primary-color); border-radius: 5px;
+        }
+
+        .falling-heart {
+            position: absolute; top: -30px;
+            pointer-events: none; z-index: 1001;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall { to { transform: translateY(350px) rotate(360deg); opacity: 0; } }
+        .particle { position: absolute; pointer-events: none; opacity: 0.1; animation: float linear infinite; }
+        @keyframes float { to { transform: translateY(-100vh); } }
+    </style>
+</head>
+<body>
+
+    <div class="radar-container">
+        <div class="radar-circle"></div>
+        <div class="radar-circle" style="animation-delay: 1s; width: 85%; height: 85%;"></div>
+        <div class="radar-line"></div>
+        <h1>❤️Me Calificas❤️</h1>
+    </div>
+
+    <div id="pantalla-nombre">
+        <input type="text" id="nombrePersona" class="nombre-input" placeholder="Escribe Tú Nombre Aqui..." required>
+        <button class="btn-empezar" onclick="mostrarClasificacion()">Empezar A Calificar</button>
+    </div>
+    
+    <div id="contenedor-clasificacion">
+        <div class="qualities-container">
+            <div class="quality-item"><div class="quality-name"><span class="emoji">😊</span> Amabilidad</div>
+                <div class="rating"><button class="arrow-btn" onclick="changeVal('amabilidad', -1)">&lt;</button>
+                <div class="rating-container"><div class="rating-track"><div class="rating-progress" id="progress-amabilidad"></div></div>
+                <input type="range" min="1" max="10" value="5" class="custom-slider" id="slider-amabilidad"></div>
+                <button class="arrow-btn" onclick="changeVal('amabilidad', 1)">&gt;</button><span class="score" id="score-amabilidad">5</span></div></div>
+
+            <div class="quality-item"><div class="quality-name"><span class="emoji">🧠</span> Inteligencia</div>
+                <div class="rating"><button class="arrow-btn" onclick="changeVal('inteligencia', -1)">&lt;</button>
+                <div class="rating-container"><div class="rating-track"><div class="rating-progress" id="progress-inteligencia"></div></div>
+                <input type="range" min="1" max="10" value="5" class="custom-slider" id="slider-inteligencia"></div>
+                <button class="arrow-btn" onclick="changeVal('inteligencia', 1)">&gt;</button><span class="score" id="score-inteligencia">5</span></div></div>
+
+            <div class="quality-item"><div class="quality-name"><span class="emoji">😂</span> Humor</div>
+                <div class="rating"><button class="arrow-btn" onclick="changeVal('humor', -1)">&lt;</button>
+                <div class="rating-container"><div class="rating-track"><div class="rating-progress" id="progress-humor"></div></div>
+                <input type="range" min="1" max="10" value="5" class="custom-slider" id="slider-humor"></div>
+                <button class="arrow-btn" onclick="changeVal('humor', 1)">&gt;</button><span class="score" id="score-humor">5</span></div></div>
+
+            <div class="quality-item"><div class="quality-name"><span class="emoji">🥰</span> Amor</div>
+                <div class="rating"><button class="arrow-btn" onclick="changeVal('amor', -1)">&lt;</button>
+                <div class="rating-container"><div class="rating-track"><div class="rating-progress" id="progress-amor"></div></div>
+                <input type="range" min="1" max="10" value="5" class="custom-slider" id="slider-amor"></div>
+                <button class="arrow-btn" onclick="changeVal('amor', 1)">&gt;</button><span class="score" id="score-amor">5</span></div></div>
+
+            <div class="quality-item"><div class="quality-name"><span class="emoji">🤗</span> Afecto</div>
+                <div class="rating"><button class="arrow-btn" onclick="changeVal('afecto', -1)">&lt;</button>
+                <div class="rating-container"><div class="rating-track"><div class="rating-progress" id="progress-afecto"></div></div>
+                <input type="range" min="1" max="10" value="5" class="custom-slider" id="slider-afecto"></div>
+                <button class="arrow-btn" onclick="changeVal('afecto', 1)">&gt;</button><span class="score" id="score-afecto">5</span></div></div>
+
+            <div class="quality-item"><div class="quality-name"><span class="emoji">😌</span> Paciencia</div>
+                <div class="rating"><button class="arrow-btn" onclick="changeVal('paciencia', -1)">&lt;</button>
+                <div class="rating-container"><div class="rating-track"><div class="rating-progress" id="progress-paciencia"></div></div>
+                <input type="range" min="1" max="10" value="5" class="custom-slider" id="slider-paciencia"></div>
+                <button class="arrow-btn" onclick="changeVal('paciencia', 1)">&gt;</button><span class="score" id="score-paciencia">5</span></div></div>
+
+            <div class="quality-item"><div class="quality-name"><span class="emoji">😠</span> Irritabilidad</div>
+                <div class="rating"><button class="arrow-btn" onclick="changeVal('irritabilidad', -1)">&lt;</button>
+                <div class="rating-container"><div class="rating-track"><div class="rating-progress" id="progress-irritabilidad"></div></div>
+                <input type="range" min="1" max="10" value="5" class="custom-slider" id="slider-irritabilidad"></div>
+                <button class="arrow-btn" onclick="changeVal('irritabilidad', 1)">&gt;</button><span class="score" id="score-irritabilidad">5</span></div></div>
+
+            <div class="quality-item"><div class="quality-name"><span class="emoji">😏</span> Celos</div>
+                <div class="rating"><button class="arrow-btn" onclick="changeVal('celos', -1)">&lt;</button>
+                <div class="rating-container"><div class="rating-track"><div class="rating-progress" id="progress-celos"></div></div>
+                <input type="range" min="1" max="10" value="5" class="custom-slider" id="slider-celos"></div>
+                <button class="arrow-btn" onclick="changeVal('celos', 1)">&gt;</button><span class="score" id="score-celos">5</span></div></div>
+
+            <div class="quality-item"><div class="quality-name"><span class="emoji">😐</span> Seriedad</div>
+                <div class="rating"><button class="arrow-btn" onclick="changeVal('seriedad', -1)">&lt;</button>
+                <div class="rating-container"><div class="rating-track"><div class="rating-progress" id="progress-seriedad"></div></div>
+                <input type="range" min="1" max="10" value="5" class="custom-slider" id="slider-seriedad"></div>
+                <button class="arrow-btn" onclick="changeVal('seriedad', 1)">&gt;</button><span class="score" id="score-seriedad">5</span></div></div>
+
+            <div class="quality-item"><div class="quality-name"><span class="emoji">🎸</span> Mal humor</div>
+                <div class="rating"><button class="arrow-btn" onclick="changeVal('malhumor', -1)">&lt;</button>
+                <div class="rating-container"><div class="rating-track"><div class="rating-progress" id="progress-malhumor"></div></div>
+                <input type="range" min="1" max="10" value="5" class="custom-slider" id="slider-malhumor"></div>
+                <button class="arrow-btn" onclick="changeVal('malhumor', 1)">&gt;</button><span class="score" id="score-malhumor">5</span></div></div>
+
+            <div class="quality-item"><div class="quality-name"><span class="emoji">🤪</span> Locura</div>
+                <div class="rating"><button class="arrow-btn" onclick="changeVal('locura', -1)">&lt;</button>
+                <div class="rating-container"><div class="rating-track"><div class="rating-progress" id="progress-locura"></div></div>
+                <input type="range" min="1" max="10" value="5" class="custom-slider" id="slider-locura"></div>
+                <button class="arrow-btn" onclick="changeVal('locura', 1)">&gt;</button><span class="score" id="score-locura">5</span></div></div>
+
+            <div class="quality-item"><div class="quality-name"><span class="emoji">😅</span> Diversión</div>
+                <div class="rating"><button class="arrow-btn" onclick="changeVal('diversion', -1)">&lt;</button>
+                <div class="rating-container"><div class="rating-track"><div class="rating-progress" id="progress-diversion"></div></div>
+                <input type="range" min="1" max="10" value="5" class="custom-slider" id="slider-diversion"></div>
+                <button class="arrow-btn" onclick="changeVal('diversion', 1)">&gt;</button><span class="score" id="score-diversion">5</span></div></div>
+
+            <div class="quality-item"><div class="quality-name"><span class="emoji">💔</span> Toxicidad</div>
+                <div class="rating"><button class="arrow-btn" onclick="changeVal('toxicidad', -1)">&lt;</button>
+                <div class="rating-container"><div class="rating-track"><div class="rating-progress" id="progress-toxicidad"></div></div>
+                <input type="range" min="1" max="10" value="5" class="custom-slider" id="slider-toxicidad"></div>
+                <button class="arrow-btn" onclick="changeVal('toxicidad', 1)">&gt;</button><span class="score" id="score-toxicidad">5</span></div></div>
+
+            <div class="quality-item"><div class="quality-name"><span class="emoji">🌡️</span> Sensibilidad</div>
+                <div class="rating"><button class="arrow-btn" onclick="changeVal('sensibilidad', -1)">&lt;</button>
+                <div class="rating-container"><div class="rating-track"><div class="rating-progress" id="progress-sensibilidad"></div></div>
+                <input type="range" min="1" max="10" value="5" class="custom-slider" id="slider-sensibilidad"></div>
+                <button class="arrow-btn" onclick="changeVal('sensibilidad', 1)">&gt;</button><span class="score" id="score-sensibilidad">5</span></div></div>
+
+            <div class="quality-item"><div class="quality-name"><span class="emoji">🤝</span> Compromiso</div>
+                <div class="rating"><button class="arrow-btn" onclick="changeVal('compromiso', -1)">&lt;</button>
+                <div class="rating-container"><div class="rating-track"><div class="rating-progress" id="progress-compromiso"></div></div>
+                <input type="range" min="1" max="10" value="5" class="custom-slider" id="slider-compromiso"></div>
+                <button class="arrow-btn" onclick="changeVal('compromiso', 1)">&gt;</button><span class="score" id="score-compromiso">5</span></div></div>
+
+            <div class="quality-item"><div class="quality-name"><span class="emoji">💬</span> Comunicación</div>
+                <div class="rating"><button class="arrow-btn" onclick="changeVal('comunicacion', -1)">&lt;</button>
+                <div class="rating-container"><div class="rating-track"><div class="rating-progress" id="progress-comunicacion"></div></div>
+                <input type="range" min="1" max="10" value="5" class="custom-slider" id="slider-comunicacion"></div>
+                <button class="arrow-btn" onclick="changeVal('comunicacion', 1)">&gt;</button><span class="score" id="score-comunicacion">5</span></div></div>
+        </div>
+
+        <p class="texto-instruccion">Presiona el corazón para calificar</p>
+        <button class="heart-btn" id="btnCalificar">❤️</button>
+    </div>
+    
+    <div class="modal-overlay" id="modalOverlay"></div>
+    <div class="windows-modal" id="windowsModal">
+        <div class="windows-title-bar">Análisis Finalizado</div>
+        <div class="windows-content" id="modalContent">
+            <div id="averageResult"></div>
+            <div class="average-bar"><div class="average-progress" id="averageProgress"></div></div>
+            <div id="resultMessage"></div>
+            <button onclick="resetApp()" class="btn-cerrar">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        const FORMSPREE_URL = "https://formspree.io/f/mgodavlp";
+
+        function changeVal(id, delta) {
+            const slider = document.getElementById('slider-' + id);
+            let newVal = parseInt(slider.value) + delta;
+            if (newVal >= 1 && newVal <= 10) {
+                slider.value = newVal;
+                slider.dispatchEvent(new Event('input'));
+            }
+        }
+
+        function mostrarClasificacion() {
+            const nombre = document.getElementById('nombrePersona').value;
+            if (nombre.trim() === "") {
+                alert("Por favor, escribe tu nombre");
+                return;
+            }
+            document.getElementById('pantalla-nombre').style.display = 'none';
+            document.getElementById('contenedor-clasificacion').style.display = 'block';
+            setupSliders();
+        }
+
+        function setupSliders() {
+            document.querySelectorAll('.custom-slider').forEach(slider => {
+                const progress = document.getElementById(slider.id.replace('slider-', 'progress-'));
+                const score = document.getElementById(slider.id.replace('slider-', 'score-'));
+                const update = () => {
+                    const val = slider.value;
+                    progress.style.width = `${val * 10}%`;
+                    score.textContent = val;
+                    if (val >= 8) progress.style.backgroundColor = '#00ff88';
+                    else if (val >= 5) progress.style.backgroundColor = '#ffcc00';
+                    else progress.style.backgroundColor = '#ff0055';
+                };
+                slider.addEventListener('input', update);
+                update();
+            });
+        }
+
+        function resetApp() {
+            document.getElementById('modalOverlay').style.display = 'none';
+            document.getElementById('windowsModal').style.display = 'none';
+            document.getElementById('contenedor-clasificacion').style.display = 'none';
+            document.getElementById('pantalla-nombre').style.display = 'flex';
+            document.getElementById('nombrePersona').value = "";
+            const btn = document.getElementById('btnCalificar');
+            btn.disabled = false;
+            btn.style.opacity = "1";
+            document.querySelectorAll('.custom-slider').forEach(slider => {
+                slider.value = 5;
+                slider.dispatchEvent(new Event('input'));
+            });
+            document.querySelectorAll('.falling-heart').forEach(h => h.remove());
+        }
+
+        function procesarEnvio() {
+            const btn = document.getElementById('btnCalificar');
+            btn.disabled = true;
+            btn.style.opacity = "0.5";
+            enviarYMostrar();
+        }
+
+        function createHearts(n) {
+            const container = document.getElementById('windowsModal');
+            for(let i=0; i<n; i++) {
+                const h = document.createElement('div');
+                h.className = 'falling-heart';
+                h.innerHTML = '❤️';
+                h.style.left = Math.random() * 100 + '%';
+                h.style.fontSize = Math.random() * 10 + 10 + 'px';
+                h.style.animationDuration = Math.random() * 1.5 + 1.5 + 's';
+                h.style.animationDelay = Math.random() * 0.5 + 's';
+                container.appendChild(h);
+                setTimeout(() => h.remove(), 3000);
+            }
+        }
+
+        function enviarYMostrar() {
+            const nombre = document.getElementById('nombrePersona').value;
+            const data = { Persona: nombre, _subject: "Nueva Calificación de " + nombre };
+            let total = 0, count = 0;
+            document.querySelectorAll('.custom-slider').forEach(s => {
+                const val = parseInt(s.value);
+                data[s.id.replace('slider-', '')] = val;
+                total += val;
+                count++;
+            });
+            const avg = (total / count).toFixed(1);
+            data["PROMEDIO_GENERAL"] = avg;
+
+            fetch(FORMSPREE_URL, {
+                method: 'POST',
+                body: JSON.stringify(data),
+                headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }
+            });
+
+            document.getElementById('averageResult').innerHTML = `<h3 style="color:var(--accent-color)">Puntaje: ${avg}/10</h3>`;
+            document.getElementById('averageProgress').style.width = (avg * 10) + "%";
+            document.getElementById('resultMessage').textContent = "❤️Gracias por calificar❤️";
+            document.getElementById('modalOverlay').style.display = 'block';
+            document.getElementById('windowsModal').style.display = 'block';
+            createHearts(40);
+        }
+
+        document.getElementById('btnCalificar').addEventListener('click', procesarEnvio);
+        
+        window.onload = () => { 
+            for(let i=0; i<15; i++){
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.innerHTML = '❤️';
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.top = Math.random() * 100 + 'vh';
+                p.style.animationDuration = Math.random() * 10 + 10 + 's';
+                document.body.appendChild(p);
+            }
+        };
+    </script>
+</body>
+</html>
+ 
+
+
